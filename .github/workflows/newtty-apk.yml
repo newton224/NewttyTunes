@@ -34,5 +34,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp core/app/build/outputs/apk/prod/release/*.apk NewttyTunes.apk
+          cp "$(ls -S core/app/build/outputs/apk/prod/release/*.apk | head -n 1)" NewttyTunes.apk
+          ls -l core/app/build/outputs/apk/prod/release/
           gh release create "build-${{ github.run_number }}" NewttyTunes.apk --title "Newtty Tunes build ${{ github.run_number }}" --notes "Every Music Has A Story" --latest
