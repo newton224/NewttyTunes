@@ -2901,7 +2901,7 @@ fun SettingsScreen(
                 row("Report a problem", "bug", "feedback", "issue") { SettingsRow(icon = SfIcons.Info, title = "Report a problem", subtitle = "Tell us what went wrong", onClick = { context.openLink("mailto:hamaxdelalozi@gmail.com?subject=Newtty%20Tunes%20problem") }) }
                 row("Request a feature", "feature", "feedback", "idea") { SettingsRow(icon = SfIcons.AutoAwesome, title = "Request a feature", subtitle = "Suggest something you’d like to see", onClick = { context.openLink("mailto:hamaxdelalozi@gmail.com?subject=Newtty%20Tunes%20idea") }) }
                 row("Newtty Tunes $version", "version", "app information") { SettingsRow(icon = SfIcons.Info, title = "Newtty Tunes $version", subtitle = "Every Music Has A Story") }
-                row("GitHub", "source code", "repository") { SettingsRow(icon = SfIcons.Info, title = "GitHub", subtitle = "View the Newtty Tunes source code", onClick = { context.openLink("https://github.com/newton224/Audify") }) }
+                row("GitHub", "source code", "repository") { SettingsRow(icon = SfIcons.Info, title = "GitHub", subtitle = "View the Newtty Tunes source code", onClick = { context.openLink("https://github.com/newton224/NewttyTunes") }) }
             }
         }
 
@@ -3082,7 +3082,7 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.Black else Color.White,
                         textDecoration = TextDecoration.Underline,
-                        modifier = Modifier.clickable { context.openLink("https://github.com/newton224/Audify") },
+                        modifier = Modifier.clickable { context.openLink("https://github.com/newton224/NewttyTunes") },
                     )
                     Text(
                         text = "Contact",
@@ -3619,7 +3619,7 @@ private fun AboutSettingsContent(
                 }
                 AboutActionDivider()
                 AboutActionRow(SfIcons.Star, "Star on GitHub", "newton224 · Newtty Tunes", Color(0xFFFFB74D), trailingIcon = SfIcons.Open) {
-                    context.openLink("https://github.com/newton224/Audify")
+                    context.openLink("https://github.com/newton224/NewttyTunes")
                 }
                 AboutActionDivider()
                 AboutActionRow(SfIcons.Person, "Contact developer", "hamaxdelalozi@gmail.com", MaterialTheme.colorScheme.onSurfaceVariant, trailingIcon = SfIcons.Person) {
