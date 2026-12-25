@@ -40,8 +40,6 @@ import androidx.media3.session.SessionToken
 import coil3.compose.AsyncImage
 import com.google.common.util.concurrent.ListenableFuture
 import com.newtty.tunes.R
-import com.newtty.tunes.data.settings.AppSettings
-import com.newtty.tunes.data.settings.ThemePacks
 import com.newtty.tunes.playback.PlaybackService
 import kotlinx.coroutines.delay
 import androidx.compose.material.icons.rounded.Download
@@ -161,8 +159,8 @@ class LockScreenActivity : ComponentActivity() {
                         seeking = null
                     },
                     colors = SliderDefaults.colors(
-                        thumbColor = accentColor,
-                        activeTrackColor = accentColor,
+                        thumbColor = CORAL,
+                        activeTrackColor = CORAL,
                         inactiveTrackColor = CREAM.copy(alpha = 0.25f),
                     ),
                     modifier = Modifier.padding(top = 8.dp),
@@ -181,7 +179,7 @@ class LockScreenActivity : ComponentActivity() {
                         player?.sendCustomCommand(SessionCommand(ACTION_TOGGLE_FAVORITE, Bundle.EMPTY), Bundle.EMPTY)
                     }
                     Control(Icons.Rounded.SkipPrevious, "Previous", 56.dp, Color(0x99264653)) { player?.seekToPrevious() }
-                    Control(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Play or pause", 76.dp, accentColor) {
+                    Control(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Play or pause", 76.dp, CORAL) {
                         if (playing) player?.pause() else player?.play()
                     }
                     Control(Icons.Rounded.SkipNext, "Next", 56.dp, Color(0x99264653)) { player?.seekToNextMediaItem() }
@@ -230,14 +228,8 @@ class LockScreenActivity : ComponentActivity() {
         }
     }
 
-    private val accentColor: Color
-        get() = Color(
-            android.graphics.Color.parseColor(
-                ThemePacks.resolve(AppSettings.selectedThemePackId.value, AppSettings.customThemePacks.value).primaryHex,
-            ),
-        )
-
     private companion object {
         val CREAM = Color(0xFFF4EDE4)
+        val CORAL = Color(0xFFE76F51)
     }
 }

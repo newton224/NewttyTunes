@@ -1689,7 +1689,6 @@ fun SettingsScreen(
         }
 
         if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
-            row("Interface and text size", "size", "scale", "corner", "round") { com.newtty.tunes.ui.theme.AppearanceSizeRows() }
             row("Newtty Tunes lock screen", "lock", "overlay", "screen") { com.newtty.tunes.ui.lockscreen.LockScreenSettingRow() }
             row("Neko", "pixel cat", "cat", "companion", "pet", "mascot", "animation", "beta") {
                 Column {
@@ -1785,15 +1784,7 @@ fun SettingsScreen(
                         val selected = selectedThemePackId == pack.id
                         Column(
                             modifier = Modifier.width(112.dp).clip(RoundedCornerShape(18.dp))
-                                .clickable {
-                                    AppSettings.setThemePack(pack.id)
-                                    // Each new palette opens in the look it was designed for.
-                                    when (pack.id) {
-                                        "lime-living", "dashboard", "smart-green", "fresh-green",
-                                        "fitness", "adventure", "saas" -> AppSettings.setThemeMode(ThemeMode.DARK)
-                                        "soft-neutrals", ThemePacks.NEWTTY_ID -> AppSettings.setThemeMode(ThemeMode.LIGHT)
-                                    }
-                                }
+                                .clickable { AppSettings.setThemePack(pack.id) }
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {

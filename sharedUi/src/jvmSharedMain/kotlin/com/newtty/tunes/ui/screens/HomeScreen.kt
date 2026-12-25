@@ -1,10 +1,5 @@
 package com.newtty.tunes.ui.screens
 
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import com.newtty.tunes.data.model.HOME_SLOT_MOODS
 import com.newtty.tunes.data.model.HOME_SLOT_TOP_PICKS
 import com.newtty.tunes.data.model.HomeLayout
@@ -807,7 +802,6 @@ fun HomeScreen(
     onPodcastsClick: ((PodcastProviderShow?) -> Unit)? = null,
     onExploreClick: (() -> Unit)? = null,
     onLibraryClick: (() -> Unit)? = null,
-    onDownloadSongs: ((List<Song>) -> Unit)? = null,
 ) {
     // Top Picks' pictures and motion wait for the feed — see LocalArtworkImages.
     val feedReady = state !is UiState.Loading
@@ -906,15 +900,6 @@ fun HomeScreen(
                             onAccountClick = onAccountClick,
                             onExploreClick = onExploreClick,
                             onLibraryClick = onLibraryClick,
-                        )
-                    }
-                }
-                if (speedDialShuffleSongs.isNotEmpty() && onPlaySongs != null) {
-                    item(key = "home-mix") {
-                        DiscoverMixCard(
-                            songs = speedDialShuffleSongs,
-                            onPlay = { onPlaySongs(speedDialShuffleSongs.shuffled()) },
-                            onDownload = onDownloadSongs?.let { download -> { download(speedDialShuffleSongs) } },
                         )
                     }
                 }
@@ -1703,7 +1688,7 @@ internal fun LargePageHeading(
     )
 }
 
-/** Home header: avatar, a hello, search and favourites, then the section chips. */
+/** Compact Home header: brand mark, time-aware greeting, and working page actions. */
 @Composable
 private fun HomeHeader(
     title: String,
@@ -1715,12 +1700,17 @@ private fun HomeHeader(
     onExploreClick: (() -> Unit)?,
     onLibraryClick: (() -> Unit)?,
 ) {
+    val greeting = when (java.time.LocalTime.now().hour) {
+        in 5..11 -> "Good morning"
+        in 12..16 -> "Good afternoon"
+        else -> "Good evening"
+    }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(52.dp).clip(CircleShape).background(colors.primary).padding(2.dp)
-                    .clip(CircleShape).background(colors.surfaceVariant)
+                Modifier.size(56.dp).clip(CircleShape).background(colors.primary).padding(2.dp)
+                    .clip(CircleShape).background(colors.secondary)
                     .clickable(enabled = onAccountClick != null, role = Role.Button) { onAccountClick?.invoke() },
                 contentAlignment = Alignment.Center,
             ) {
@@ -1728,107 +1718,70 @@ private fun HomeHeader(
                 if (!picture.isNullOrBlank()) {
                     AsyncImage(picture, "Profile", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    Icon(Icons.Rounded.Person, "Profile", tint = colors.onSurfaceVariant, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Rounded.Person, "Profile", tint = Color.White, modifier = Modifier.size(32.dp))
                 }
             }
-            Spacer(Modifier.weight(1f))
-            if (onCustomizeClick != null) HeaderCircle(Icons.Rounded.Tune, "Arrange Home", onCustomizeClick)
-            if (searchActionVisible && onSearchClick != null) HeaderCircle(Icons.Rounded.Search, "Search", onSearchClick)
-            if (onLibraryClick != null) HeaderCircle(Icons.Rounded.FavoriteBorder, "Favourites", onLibraryClick)
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(greeting, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Text(
+                    account?.name?.takeIf { it.isNotBlank() } ?: "Newtty Tunes",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.onBackground,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (onCustomizeClick != null) {
+                HomeHeaderAction(Icons.Rounded.Tune, "Arrange Home", onCustomizeClick, 48.dp)
+            }
         }
-        val name = account?.name?.trim()?.substringBefore(' ')?.takeIf { it.isNotEmpty() }
-        Text(
-            if (name != null) "Hi, $name" else "Hi there",
-            style = MaterialTheme.typography.headlineLarge,
-            color = colors.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 14.dp),
-        )
+        if (searchActionVisible) {
+            val pill = RoundedCornerShape(percent = 50)
+            Row(
+                Modifier.padding(top = 14.dp).fillMaxWidth().height(52.dp).clip(pill)
+                    .background(colors.surfaceContainerLowest)
+                    .border(1.dp, colors.secondary.copy(alpha = 0.4f), pill)
+                    .clickable(enabled = onSearchClick != null, role = Role.Button) { onSearchClick?.invoke() }
+                    .padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Search, null, tint = colors.primary)
+                Text(
+                    "Search songs and artists",
+                    modifier = Modifier.padding(start = 14.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
         Row(
-            Modifier.padding(top = 14.dp).fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.padding(top = 10.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            HomeChip("All", selected = true, onClick = null)
-            onExploreClick?.let { HomeChip("Explore", selected = false, onClick = it) }
-            onLibraryClick?.let { HomeChip("Library", selected = false, onClick = it) }
-            if (searchActionVisible) onSearchClick?.let { HomeChip("Search", selected = false, onClick = it) }
+            HomeTab("Home", selected = true, onClick = null)
+            onExploreClick?.let { HomeTab("Explore", selected = false, onClick = it) }
+            onLibraryClick?.let { HomeTab("Library", selected = false, onClick = it) }
         }
     }
 }
 
 @Composable
-private fun HeaderCircle(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Box(
-        Modifier.padding(start = 10.dp).size(44.dp).clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, description, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
-    }
-}
-
-@Composable
-private fun HomeChip(label: String, selected: Boolean, onClick: (() -> Unit)?) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.clip(CircleShape).background(if (selected) colors.primary else colors.surfaceVariant)
-            .clickable(enabled = onClick != null, role = Role.Tab) { onClick?.invoke() }
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+private fun HomeTab(label: String, selected: Boolean, onClick: (() -> Unit)?) {
+    Column(
+        Modifier.clickable(enabled = onClick != null, role = Role.Tab) { onClick?.invoke() }
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.titleSmall,
-            color = if (selected) colors.onPrimary else colors.onSurface,
+            style = MaterialTheme.typography.titleLarge,
+            color = if (selected) MaterialTheme.colorScheme.onBackground
+            else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/** The "Curated for you" card: the listener's quick tracks, ready to play or keep. */
-@Composable
-private fun DiscoverMixCard(songs: List<Song>, onPlay: () -> Unit, onDownload: (() -> Unit)?) {
-    val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
-        Text("Curated for you", style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
-        Row(
-            Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                .background(colors.primary).padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Discover mix", style = MaterialTheme.typography.headlineSmall, color = colors.onPrimary)
-                Text(
-                    "${songs.size} tracks picked from your listening",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onPrimary,
-                )
-                Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(48.dp).clip(CircleShape).background(colors.onPrimary)
-                            .clickable(role = Role.Button, onClick = onPlay),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, "Play the mix", tint = colors.primary)
-                    }
-                    onDownload?.let {
-                        Box(
-                            Modifier.padding(start = 12.dp).size(44.dp).clip(CircleShape)
-                                .clickable(role = Role.Button, onClick = it),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Rounded.Download, "Download the mix", tint = colors.onPrimary)
-                        }
-                    }
-                }
-            }
-            AsyncImage(
-                songs.first().thumbnailUrl,
-                null,
-                Modifier.padding(start = 12.dp).size(110.dp).clip(RoundedCornerShape(22.dp)),
-                contentScale = ContentScale.Crop,
-            )
-        }
+        Box(
+            Modifier.padding(top = 4.dp).width(22.dp).height(4.dp).clip(CircleShape)
+                .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent),
+        )
     }
 }
 

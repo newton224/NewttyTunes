@@ -21,9 +21,6 @@ data class ThemePack(
     val secondaryHex: String,
     val tertiaryHex: String,
     val surfaceStyle: ThemeSurfaceStyle = ThemeSurfaceStyle.DEFAULT,
-    /** Exact canvas colours for palettes that were designed around them. */
-    val darkHex: String? = null,
-    val lightHex: String? = null,
 )
 
 /** Surface token family used when the app is in dark mode. Light mode remains user-selectable. */
@@ -37,14 +34,6 @@ object ThemePacks {
 
     val builtIns = listOf(
         ThemePack(NEWTTY_ID, "Newtty Tunes", "#E76F51", "#2A9D8F", "#2A9D8F", ThemeSurfaceStyle.NEWTTY),
-        ThemePack("lime-living", "Lime Living", "#A7F432", "#3B8F7B", "#3B8F7B", darkHex = "#0F1F16", lightHex = "#EAF3E7"),
-        ThemePack("dashboard", "Dashboard Blue", "#5AA9E6", "#1F3A5F", "#5AA9E6", darkHex = "#222831", lightHex = "#EAF4F4"),
-        ThemePack("smart-green", "Smart Green", "#25D162", "#2B2B2B", "#25D162", darkHex = "#1D1D1D", lightHex = "#FFFFFF"),
-        ThemePack("fresh-green", "Fresh Green", "#9BF272", "#7ABF5A", "#BAC8D9", darkHex = "#193940", lightHex = "#BAC8D9"),
-        ThemePack("fitness", "Fitness Ice", "#A8DCE7", "#272B3B", "#A8DCE7", darkHex = "#101422", lightHex = "#FFFFFF"),
-        ThemePack("soft-neutrals", "Soft Neutrals", "#577877", "#295255", "#295255", darkHex = "#162623", lightHex = "#F0F5F7"),
-        ThemePack("adventure", "Adventure", "#EB5B38", "#347CCB", "#347CCB", darkHex = "#272A2D", lightHex = "#E6E4DC"),
-        ThemePack("saas", "SaaS Violet", "#6C63FF", "#2EC4B6", "#2EC4B6", darkHex = "#121826", lightHex = "#F8FAFC"),
         ThemePack(CLASSIC_ID, "Classic", "#FFFFFF", "#A1A1AA", "#E76F51"),
         ThemePack("graphite", "Graphite", "#D1D5DB", "#9CA3AF", "#93C5FD", ThemeSurfaceStyle.GRAPHITE),
         ThemePack("ocean", "Ocean", "#55C7F2", "#80E0D0", "#3478F6"),
@@ -61,14 +50,13 @@ object ThemePacks {
         if (pack.id == CLASSIC_ID) pack.tertiaryHex else pack.primaryHex
 
     fun lightBackgroundHex(pack: ThemePack): String =
-        pack.lightHex ?: if (pack.id == NEWTTY_ID) "#F4EDE4" else blendHex("#F8F5FA", backgroundAccentHex(pack), 0.11)
+        if (pack.id == NEWTTY_ID) "#F4EDE4" else blendHex("#F8F5FA", backgroundAccentHex(pack), 0.11)
 
     /**
      * Dark canvas tokens from the original theme implementation. Palette accents
      * belong on controls and component surfaces, not across the app background.
      */
     fun darkBackgroundHex(pack: ThemePack): String {
-        pack.darkHex?.let { return it }
         return when (pack.surfaceStyle) {
             ThemeSurfaceStyle.MIDNIGHT -> "#080D18"
             ThemeSurfaceStyle.GRAPHITE -> "#15171B"

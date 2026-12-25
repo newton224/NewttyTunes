@@ -68,9 +68,6 @@ import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Watch
@@ -533,19 +530,14 @@ internal fun TransportRow(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     compact: Boolean = false,
-    shuffleEnabled: Boolean = false,
-    onToggleShuffle: (() -> Unit)? = null,
-    repeatMode: Int = 0,
-    onCycleRepeat: (() -> Unit)? = null,
 ) {
-    val accent = MaterialTheme.colorScheme.primary
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Give the primary action a genuinely larger target, then distribute
         // the three hit areas evenly across the row instead of crowding the sides.
-        val sideButtonSize = (maxWidth * 0.17f).coerceIn(48.dp, if (compact) 60.dp else 68.dp)
-        val playButtonSize = (maxWidth * 0.23f).coerceIn(
-            if (compact) 68.dp else 76.dp,
-            if (compact) 84.dp else 96.dp,
+        val sideButtonSize = (maxWidth * 0.17f).coerceIn(54.dp, if (compact) 66.dp else 76.dp)
+        val playButtonSize = (maxWidth * 0.25f).coerceIn(
+            if (compact) 78.dp else 88.dp,
+            if (compact) 92.dp else 112.dp,
         )
         val sideIconSize = sideButtonSize * 0.56f
         val playIconSize = playButtonSize * 0.62f
@@ -554,17 +546,14 @@ internal fun TransportRow(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            onToggleShuffle?.let {
-                ModeButton(Icons.Rounded.Shuffle, "Shuffle", shuffleEnabled, accent, it)
-            }
             TransportGlyph(
                 icon = Res.drawable.ic_player_previous,
                 contentDescription = stringResource(Res.string.widget_previous),
                 size = sideIconSize,
                 touchSize = sideButtonSize,
                 onClick = onPrevious,
-                fill = GLASS_FILL,
-                ring = GLASS_RING,
+                fill = BRAND_SIDE_FILL,
+                ring = BRAND_TEAL,
                 enabled = previousEnabled,
                 haptic = Haptic.SkipPrevious,
                 direction = -1,
@@ -577,8 +566,7 @@ internal fun TransportRow(
                 size = playIconSize,
                 touchSize = playButtonSize,
                 onClick = onPlayPause,
-                fill = GLASS_PLAY,
-                ring = accent,
+                fill = BRAND_CORAL,
                 haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
             )
             TransportGlyph(
@@ -587,32 +575,13 @@ internal fun TransportRow(
                 size = sideIconSize,
                 touchSize = sideButtonSize,
                 onClick = onNext,
-                fill = GLASS_FILL,
-                ring = GLASS_RING,
+                fill = BRAND_SIDE_FILL,
+                ring = BRAND_TEAL,
                 enabled = nextEnabled,
                 haptic = Haptic.SkipNext,
                 direction = 1,
             )
-            onCycleRepeat?.let {
-                ModeButton(
-                    if (repeatMode == 1) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                    "Repeat",
-                    repeatMode != 0,
-                    accent,
-                    it,
-                )
-            }
         }
-    }
-}
-
-@Composable
-private fun ModeButton(icon: ImageVector, label: String, active: Boolean, accent: Color, onClick: () -> Unit) {
-    Box(
-        Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, label, tint = if (active) accent else BRAND_CREAM.copy(alpha = 0.65f), modifier = Modifier.size(24.dp))
     }
 }
 
@@ -1011,10 +980,10 @@ private fun TransportGlyph(
     }
 }
 
+private val BRAND_CORAL = Color(0xFFE76F51)
+private val BRAND_TEAL = Color(0xFF2A9D8F)
 private val BRAND_CREAM = Color(0xFFF4EDE4)
-private val GLASS_FILL = Color(0x1FFFFFFF)
-private val GLASS_RING = Color(0x40FFFFFF)
-private val GLASS_PLAY = Color(0x38FFFFFF)
+private val BRAND_SIDE_FILL = Color(0x66264653)
 
 /** The skip glyphs' width, and their touch box, beside the larger play button. */
 private val PLAYER_SKIP_ICON_SIZE = 53.dp

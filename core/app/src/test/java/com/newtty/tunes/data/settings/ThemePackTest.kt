@@ -8,8 +8,8 @@ import org.junit.Test
 class ThemePackTest {
     @Test
     fun remainingBuiltInThemesHaveUniqueStableIdsAndValidPaletteColors() {
-        assertEquals(16, ThemePacks.builtIns.size)
-        assertEquals(16, ThemePacks.builtIns.map { it.id }.distinct().size)
+        assertEquals(8, ThemePacks.builtIns.size)
+        assertEquals(8, ThemePacks.builtIns.map { it.id }.distinct().size)
         assertTrue(ThemePacks.builtIns.none { it.id == "jade" })
         assertEquals(ThemePacks.builtIns.first(), ThemePacks.resolve("jade", emptyList()))
         ThemePacks.builtIns.forEach { pack ->

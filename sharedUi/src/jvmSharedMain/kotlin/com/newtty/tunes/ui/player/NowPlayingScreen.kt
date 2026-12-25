@@ -120,7 +120,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -2990,14 +2989,12 @@ fun NowPlayingScreen(
                 // Brand wash over whatever the sleeve painted, so the player is
                 // always slate and teal rather than the colours of the cover.
                 if (!canvasRendered) {
-                    val accent = MaterialTheme.colorScheme.primary
-                    val top = lerp(accent, Color.Black, 0.45f)
                     Box(
                         Modifier.matchParentSize().background(
                             Brush.verticalGradient(
-                                0f to lerp(accent, Color.Black, 0.65f),
-                                0.55f to top,
-                                1f to lerp(accent, Color.Black, 0.82f),
+                                0f to Color(0xD92A9D8F),
+                                0.45f to Color(0xE6264653),
+                                1f to Color(0xF2132A30),
                             ),
                         ),
                     )
@@ -5240,10 +5237,6 @@ Spacer(Modifier.width(12.dp))
                         onPrevious = skipPrevious,
                         onPlayPause = onPlayPause,
                         onNext = skipNext,
-                        shuffleEnabled = shuffleEnabled,
-                        onToggleShuffle = onToggleShuffle.takeIf { !controlsLocked },
-                        repeatMode = repeatMode,
-                        onCycleRepeat = onCycleRepeat.takeIf { !controlsLocked },
                     )
 
                     // Keep the volume slot's full footprint when its contents are

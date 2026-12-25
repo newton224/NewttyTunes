@@ -4020,7 +4020,6 @@ private fun NewttyTunesApp(
                                         onSearchClick = { selectedTab = TAB_SEARCH },
                                         onExploreClick = { selectedTab = TAB_EXPLORE },
                                         onLibraryClick = { selectedTab = TAB_LIBRARY },
-                                        onDownloadSongs = { songs -> startDownload(songs, null) },
                                         onCustomizeClick = { showHomeLayout = true },
                                         account = account ?: googleAccounts
                                             .firstOrNull { it.accountId == activeAccountId }
