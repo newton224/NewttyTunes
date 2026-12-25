@@ -475,8 +475,7 @@ fun NewttyTunesTheme(
         }
     }
     // Sizes are worked out from the system values so nested themes never compound them.
-    val context = LocalContext.current
-    remember { Appearance.load(context) }
+    Appearance.load(context)
     val density = Density(
         context.resources.displayMetrics.density * Appearance.interfaceScale.floatValue,
         context.resources.configuration.fontScale * Appearance.textScale.floatValue,
