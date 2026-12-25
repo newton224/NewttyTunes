@@ -1,5 +1,7 @@
 package com.newtty.tunes.ui.theme
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 import androidx.core.graphics.toColorInt
 import androidx.core.graphics.drawable.toDrawable
 import android.app.Activity
@@ -343,9 +345,17 @@ fun NewttyTunesTheme(
                     outlineVariant = Color(0xFF181818),
                 )
             } else when (activeThemePack.surfaceStyle) {
-                ThemeSurfaceStyle.DEFAULT -> DarkColors.copy(
-                    background = ThemePacks.darkBackgroundHex(activeThemePack).toThemeColor(),
-                )
+                ThemeSurfaceStyle.DEFAULT -> ThemePacks.darkBackgroundHex(activeThemePack).toThemeColor().let { canvas ->
+                    if (activeThemePack.darkHex == null) {
+                        DarkColors.copy(background = canvas)
+                    } else {
+                        DarkColors.copy(
+                            background = canvas,
+                            surface = canvas.withAccent(Color.White, 0.05f),
+                            surfaceVariant = canvas.withAccent(Color.White, 0.11f),
+                        )
+                    }
+                }
                 ThemeSurfaceStyle.MIDNIGHT -> DarkColors.copy(
                     background = Color(0xFF080D18),
                     surface = Color(0xFF101827),
@@ -464,6 +474,22 @@ fun NewttyTunesTheme(
             AppBackgroundStyle.MOVING_GRADIENT -> Brush.verticalGradient(listOf(base, base))
         }
     }
+    // Sizes are worked out from the system values so nested themes never compound them.
+    val context = LocalContext.current
+    remember { Appearance.load(context) }
+    val density = Density(
+        context.resources.displayMetrics.density * Appearance.interfaceScale.floatValue,
+        context.resources.configuration.fontScale * Appearance.textScale.floatValue,
+    )
+    val corner = Appearance.roundness.floatValue
+    val shapes = if (corner == 1f) AppleShapes else Shapes(
+        extraSmall = RoundedCornerShape(8.dp * corner).continuous(),
+        small = RoundedCornerShape(12.dp * corner).continuous(),
+        medium = RoundedCornerShape(16.dp * corner).continuous(),
+        large = RoundedCornerShape(20.dp * corner).continuous(),
+        extraLarge = RoundedCornerShape(28.dp * corner).continuous(),
+    )
+    CompositionLocalProvider(LocalDensity provides density) {
     MaterialTheme(
         colorScheme = scheme,
         typography = when (font) {
@@ -472,7 +498,7 @@ fun NewttyTunesTheme(
             AppFont.SERIF -> Typography().withFamily(FontFamily.Serif)
             AppFont.LEGACY -> LegacyTypography.withFamily(sfProLegacyFallback)
         },
-        shapes = AppleShapes,
+        shapes = shapes,
     ) {
         // iOS draws no Material ripple. Null switches off the one the remaining
         // Material buttons and menu rows still carried; the app's own controls
@@ -536,6 +562,7 @@ fun NewttyTunesTheme(
                 }
             }
         }
+    }
     }
 }
 

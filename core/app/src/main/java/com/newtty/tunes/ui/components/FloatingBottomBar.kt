@@ -318,7 +318,7 @@ fun FloatingBottomBar(
                         scaleY = 1f - lag * STRETCH * SQUASH
                     }
                     .clip(pillShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    .background(MaterialTheme.colorScheme.primary),
             )
         }
 
@@ -397,7 +397,7 @@ fun FloatingBottomBar(
                     tab = tab,
                     selected = index == selectedIndex,
                     glassSpec = glassSpec,
-                    selectedTint = MaterialTheme.colorScheme.primary,
+                    selectedTint = MaterialTheme.colorScheme.onPrimary,
                     unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
                     iconSize = tabIconSize,
                     iconLabelGap = tabIconLabelGap,

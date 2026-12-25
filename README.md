@@ -5,7 +5,7 @@
 A music player for Android: play the songs on your phone, stream online, download albums and control playback from a music lock screen.
 
 ## Get the app
-Open the **Actions** tab, pick the latest green build and download **Newtty Tunes-APK**.
+Open [the latest release](../../releases/latest) and download **NewttyTunes.apk**.
 
 ## Contact
 hamaxdelalozi@gmail.com
